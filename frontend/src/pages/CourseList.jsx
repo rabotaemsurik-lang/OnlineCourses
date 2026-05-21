@@ -2,24 +2,36 @@ import { useState, useEffect } from 'react';
 import { useNavigate } from 'react-router-dom';
 import axios from 'axios';
 import { useAuth } from '../context/AuthContext';
-import { Lock, PlayCircle } from 'lucide-react';
+import { Lock, PlayCircle, CheckCircle2 } from 'lucide-react';
 import PaymentModal from '../components/PaymentModal';
 
 export default function CourseList() {
   const [branches, setBranches] = useState({ php: [], laravel: [], symfony: [] });
+  const [progress, setProgress] = useState([]);
   const [loading, setLoading] = useState(true);
   const [showPayment, setShowPayment] = useState(false);
   const { user } = useAuth();
   const navigate = useNavigate();
 
   useEffect(() => {
-    fetchTopics();
+    fetchData();
   }, []);
 
-  const fetchTopics = async () => {
+  const fetchData = async () => {
     try {
-      const res = await axios.get('/api/topics');
-      setBranches(res.data.branches);
+      const [topicsRes, progressRes] = await Promise.all([
+        axios.get('/api/topics'),
+        axios.get('/api/progress'),
+      ]);
+      setBranches(topicsRes.data.branches);
+      const normalizedProgress = (progressRes.data.progress || []).map(item => ({
+        ...item,
+        topic_id: Number(item.topic_id),
+        theory_score: Number(item.theory_score),
+        practice_score: Number(item.practice_score),
+        completed: Number(item.completed) === 1 ? 1 : 0,
+      }));
+      setProgress(normalizedProgress);
     } catch (err) {
       console.error(err);
     } finally {
@@ -36,6 +48,10 @@ export default function CourseList() {
   };
 
   if (loading) return <div>Завантаження...</div>;
+
+  const completedTopicIds = new Set(
+    progress.filter(item => Number(item.completed) === 1).map(item => item.topic_id)
+  );
 
   const branchTitles = {
     php: 'Програмування на мові PHP + Backend',
@@ -66,9 +82,16 @@ export default function CourseList() {
                     title={isLocked ? 'Доступно тільки для PRO' : topic.title}
                   >
                     <div>
-                      <h4 style={{ margin: 0, color: isLocked ? 'var(--text-muted)' : 'var(--text-main)' }}>
-                        {topic.title}
-                      </h4>
+                      <div style={{ display: 'flex', alignItems: 'center', gap: '0.5rem', flexWrap: 'wrap' }}>
+                        <h4 style={{ margin: 0, color: isLocked ? 'var(--text-muted)' : 'var(--text-main)' }}>
+                          {topic.title}
+                        </h4>
+                        {completedTopicIds.has(Number(topic.id)) && (
+                          <span style={{ display: 'inline-flex', alignItems: 'center', gap: '0.35rem', background: 'rgba(34,197,94,0.12)', color: '#22c55e', padding: '0.25rem 0.55rem', borderRadius: '999px', fontSize: '0.75rem', fontWeight: 600, marginTop: '0.25rem' }}>
+                            <CheckCircle2 size={14} /> Завершено
+                          </span>
+                        )}
+                      </div>
                       {topic.is_pro && (
                         <span className="badge badge-pro mt-2" style={{ display: 'inline-block', fontSize: '0.65rem' }}>PRO</span>
                       )}

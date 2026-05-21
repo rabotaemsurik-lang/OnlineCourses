@@ -13,7 +13,8 @@ class ProgressController {
 
         $db = Database::getInstance()->getConnection();
         $stmt = $db->prepare("
-            SELECT t.branch, t.id as topic_id, t.title, up.theory_score, up.practice_score 
+            SELECT t.branch, t.id as topic_id, t.title, up.theory_score, up.practice_score,
+                   (up.theory_score >= 60 AND up.practice_score >= 60) AS completed
             FROM user_progress up
             JOIN topics t ON up.topic_id = t.id
             WHERE up.user_id = :user_id
@@ -21,6 +22,14 @@ class ProgressController {
         $stmt->execute(['user_id' => $_SESSION['user_id']]);
         $progress = $stmt->fetchAll();
 
-        echo json_encode(['progress' => $progress], JSON_UNESCAPED_UNICODE);
+        $normalized = array_map(function($item) {
+            $item['theory_score'] = (int)$item['theory_score'];
+            $item['practice_score'] = (int)$item['practice_score'];
+            $item['topic_id'] = (int)$item['topic_id'];
+            $item['completed'] = ($item['theory_score'] >= 60 && $item['practice_score'] >= 60) ? 1 : 0;
+            return $item;
+        }, $progress);
+
+        echo json_encode(['progress' => $normalized], JSON_UNESCAPED_UNICODE);
     }
 }

@@ -1,0 +1,1 @@
+Встановлення HTTP-статус кодів. Функції ob_start, ob_clean, ob_get_contents

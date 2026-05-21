@@ -1,7 +1,7 @@
 import { useState } from 'react';
 import { Link, useLocation } from 'react-router-dom';
 import { useAuth } from '../context/AuthContext';
-import { BookOpen, LayoutDashboard, LogOut, Star, Settings } from 'lucide-react';
+import { BookOpen, LayoutDashboard, LogOut, Star, Settings, Newspaper } from 'lucide-react';
 import PaymentModal from './PaymentModal';
 
 export default function Sidebar() {
@@ -41,6 +41,13 @@ export default function Sidebar() {
           >
             <BookOpen size={20} />
             Курси
+          </Link>
+          <Link 
+            to="/news" 
+            className={`sidebar-link ${location.pathname === '/news' ? 'active' : ''}`}
+          >
+            <Newspaper size={20} />
+            Новини
           </Link>
           {user?.role === 'admin' && (
             <Link 

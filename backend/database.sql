@@ -45,6 +45,20 @@ CREATE TABLE IF NOT EXISTS quizzes (
     FOREIGN KEY (topic_id) REFERENCES topics(id) ON DELETE CASCADE
 );
 
+-- 5. Таблиця спроб проходження тестів (історія)
+CREATE TABLE IF NOT EXISTS quiz_attempts (
+    id INT AUTO_INCREMENT PRIMARY KEY,
+    user_id INT NOT NULL,
+    topic_id INT NOT NULL,
+    type ENUM('theory', 'practice') NOT NULL,
+    score INT NOT NULL,
+    correct_count INT NOT NULL,
+    total_questions INT NOT NULL,
+    created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+    FOREIGN KEY (user_id) REFERENCES users(id) ON DELETE CASCADE,
+    FOREIGN KEY (topic_id) REFERENCES topics(id) ON DELETE CASCADE
+);
+
 -- НАПОВНЕННЯ ДАНИМИ
 -- Дефолтний Адмін
 INSERT INTO users (id, username, password, role, is_pro)

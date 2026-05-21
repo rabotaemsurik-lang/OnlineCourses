@@ -22,8 +22,18 @@ $router->post('/api/quiz/submit', 'QuizController@submitQuiz');
 $router->post('/api/user/avatar', 'UserController@uploadAvatar');
 $router->post('/api/user/pro', 'UserController@upgradeToPro');
 
-// Admin panel (CMS CRUD)
-$router->get('/api/admin/users', 'AdminController@getUsers');
-$router->delete('/api/admin/users/([0-9]+)', 'AdminController@deleteUser');
-$router->post('/api/admin/topics/update', 'AdminController@updateTopic');
+// Admin panel — Users
+$router->get('/api/admin/users',                        'AdminController@getUsers');
+$router->post('/api/admin/users',                       'AdminController@createUser');
+$router->post('/api/admin/users/([0-9]+)/password',     'AdminController@changePassword');
+$router->delete('/api/admin/users/([0-9]+)',            'AdminController@deleteUser');
+$router->get('/api/admin/users/([0-9]+)/stats',         'AdminController@getUserStats');
 
+// Admin panel — Topics
+$router->post('/api/admin/topics',                      'AdminController@createTopic');
+$router->post('/api/admin/topics/update',               'AdminController@updateTopic');
+$router->delete('/api/admin/topics/([0-9]+)',           'AdminController@deleteTopic');
+
+// News content
+$router->get('/api/news',                                'CourseController@getNews');
+$router->post('/api/admin/news',                         'AdminController@updateNews');

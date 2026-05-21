@@ -77,10 +77,15 @@ class QuizController {
                 $correctCount++;
             }
 
+            $options = json_decode($q['options'], true);
+            if (json_last_error() !== JSON_ERROR_NONE || !is_array($options)) {
+                $options = [];
+            }
+
             $details[] = [
                 'id' => $qId,
                 'question' => $q['question'],
-                'options' => json_decode($q['options'], true),
+                'options' => $options,
                 'correct_option' => $correctOpt,
                 'user_option' => $userOpt,
                 'is_correct' => $isCorrect
@@ -89,7 +94,7 @@ class QuizController {
 
         $score = round(($correctCount / $totalQuestions) * 100);
 
-        // Перевіряємо та оновлюємо прогрес
+        // Перевіряємо та оновлюємо прогрес (найкращий результат)
         $progStmt = $db->prepare("SELECT id, theory_score, practice_score FROM user_progress WHERE user_id = :uid AND topic_id = :tid");
         $progStmt->execute(['uid' => $userId, 'tid' => $topicId]);
         $exists = $progStmt->fetch();
@@ -104,6 +109,17 @@ class QuizController {
             $insertStmt = $db->prepare("INSERT INTO user_progress (user_id, topic_id, theory_score, practice_score) VALUES (:uid, :tid, :ts, :ps)");
             $insertStmt->execute(['uid' => $userId, 'tid' => $topicId, 'ts' => $tScore, 'ps' => $pScore]);
         }
+
+        // Записуємо спробу в історію всіх тестів
+        $attemptStmt = $db->prepare("INSERT INTO quiz_attempts (user_id, topic_id, type, score, correct_count, total_questions) VALUES (:uid, :tid, :type, :score, :correct, :total)");
+        $attemptStmt->execute([
+            'uid' => $userId,
+            'tid' => $topicId,
+            'type' => $type,
+            'score' => $score,
+            'correct' => $correctCount,
+            'total' => $totalQuestions
+        ]);
 
         echo json_encode([
             'message' => 'Quiz checked',

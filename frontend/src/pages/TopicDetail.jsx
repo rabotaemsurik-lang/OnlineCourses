@@ -37,6 +37,8 @@ export default function TopicDetail() {
   if (error) return <div className="text-danger p-4">{error}</div>;
   if (!topic) return null;
 
+  const isTopicCompleted = topic.progress?.theory_score >= 60 && topic.progress?.practice_score >= 60;
+
   return (
     <div className="animate-fade-in">
       <button onClick={() => navigate('/courses')} className="btn btn-outline mb-6">
@@ -60,7 +62,14 @@ export default function TopicDetail() {
         </div>
       ) : (
         <div className="glass-card mb-8">
-          <h1 className="mb-4 text-primary">{topic.title}</h1>
+          <div style={{ display: 'flex', alignItems: 'center', gap: '1rem', flexWrap: 'wrap' }}>
+            <h1 className="mb-4 text-primary" style={{ margin: 0 }}>{topic.title}</h1>
+            {isTopicCompleted && (
+              <span style={{ padding: '0.5rem 0.8rem', background: 'rgba(34,197,94,0.12)', color: 'var(--success)', borderRadius: '999px', fontWeight: '600', fontSize: '0.95rem' }}>
+                Тема завершена
+              </span>
+            )}
+          </div>
           
           <h3 className="mb-2">Конспект по темі:</h3>
           <div className="mb-6" style={{ 
@@ -106,6 +115,51 @@ export default function TopicDetail() {
                     {topic.progress.practice_score >= 60 ? 'Складено' : 'Не складено'}
                   </div>
                 </div>
+              </div>
+            </div>
+          )}
+
+          {/* Історія спроб */}
+          {topic.attempts && topic.attempts.length > 0 && (
+            <div className="mb-6 p-4 animate-fade-in" style={{ background: 'rgba(255, 255, 255, 0.02)', border: '1px solid var(--border)', borderRadius: '0.75rem', marginTop: '1.5rem' }}>
+              <h3 className="mb-4" style={{ fontSize: '1.1rem', color: 'var(--primary)', margin: 0 }}>Історія всіх спроб:</h3>
+              <div style={{ maxHeight: '250px', overflowY: 'auto', marginTop: '1rem', paddingRight: '0.5rem' }}>
+                <table style={{ width: '100%', borderCollapse: 'collapse', textAlign: 'left', fontSize: '0.9rem' }}>
+                  <thead>
+                    <tr style={{ borderBottom: '1px solid var(--border)', color: 'var(--text-muted)' }}>
+                      <th style={{ padding: '0.5rem 1rem' }}>Дата</th>
+                      <th style={{ padding: '0.5rem 1rem' }}>Тип</th>
+                      <th style={{ padding: '0.5rem 1rem' }}>Вірних відповідей</th>
+                      <th style={{ padding: '0.5rem 1rem' }}>Оцінка</th>
+                    </tr>
+                  </thead>
+                  <tbody>
+                    {topic.attempts.map((attempt) => {
+                      const dateStr = new Date(attempt.created_at).toLocaleString('uk-UA', {
+                        day: '2-digit',
+                        month: '2-digit',
+                        year: 'numeric',
+                        hour: '2-digit',
+                        minute: '2-digit'
+                      });
+                      const isPassed = attempt.score >= 60;
+                      return (
+                        <tr key={attempt.id} style={{ borderBottom: '1px solid rgba(255,255,255,0.05)' }}>
+                          <td style={{ padding: '0.75rem 1rem', color: 'var(--text-muted)' }}>{dateStr}</td>
+                          <td style={{ padding: '0.75rem 1rem' }}>
+                            <span className={`badge ${attempt.type === 'theory' ? 'badge-free' : 'badge-pro'}`} style={{ fontSize: '0.75rem' }}>
+                              {attempt.type === 'theory' ? 'Теорія' : 'Практика'}
+                            </span>
+                          </td>
+                          <td style={{ padding: '0.75rem 1rem' }}>{attempt.correct_count} / {attempt.total_questions}</td>
+                          <td style={{ padding: '0.75rem 1rem', fontWeight: 'bold', color: isPassed ? 'var(--success)' : 'var(--danger)' }}>
+                            {attempt.score}%
+                          </td>
+                        </tr>
+                      );
+                    })}
+                  </tbody>
+                </table>
               </div>
             </div>
           )}

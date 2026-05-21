@@ -4,6 +4,7 @@ import LandingPage from './pages/LandingPage';
 import Dashboard from './pages/Dashboard';
 import CourseList from './pages/CourseList';
 import TopicDetail from './pages/TopicDetail';
+import News from './pages/News';
 import AuthPage from './pages/AuthPage';
 import Admin from './pages/Admin';
 import Sidebar from './components/Sidebar';
@@ -46,6 +47,7 @@ function AppRoutes() {
       <Route path="/" element={user ? <Navigate to="/dashboard" /> : <LandingPage />} />
       <Route path="/auth" element={user ? <Navigate to="/dashboard" /> : <AuthPage />} />
       <Route path="/dashboard" element={<ProtectedRoute><Dashboard /></ProtectedRoute>} />
+      <Route path="/news" element={<ProtectedRoute><News /></ProtectedRoute>} />
       <Route path="/courses" element={<ProtectedRoute><CourseList /></ProtectedRoute>} />
       <Route path="/topic/:id" element={<ProtectedRoute><TopicDetail /></ProtectedRoute>} />
       <Route path="/admin" element={<AdminRoute><Admin /></AdminRoute>} />

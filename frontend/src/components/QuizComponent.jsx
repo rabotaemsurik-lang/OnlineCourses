@@ -252,7 +252,7 @@ export default function QuizComponent({ topicId, type, onCancel, onFinished }) {
                   <p className="mb-4" style={{ fontSize: '1.05rem' }}>{detail.question}</p>
 
                   <div style={{ display: 'grid', gap: '0.5rem' }}>
-                    {detail.options.map((opt, oIdx) => {
+                    {(Array.isArray(detail?.options) ? detail.options : []).map((opt, oIdx) => {
                       const isCorrectAnswer = oIdx === detail.correct_option;
                       const isUserAnswer = oIdx === detail.user_option;
                       
